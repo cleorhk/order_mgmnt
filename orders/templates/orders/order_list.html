@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chapatidash Orders</title>
+    <style>
+        body { font-family: system-ui, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 20px; }
+        .order { border: 1px solid #ddd; padding: 16px; margin-bottom: 16px; border-radius: 8px; }
+        .status { font-weight: bold; color: #333; }
+        .actions a { margin-right: 12px; text-decoration: none; color: #0066cc; }
+        .actions a:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+    <h1>Chapatidash – Active Orders</h1>
+    <p><a href="/admin/">Go to Admin</a></p>
+
+    {% for order in orders %}
+    <div class="order">
+         <h3>Order #{{ order.id }} – {{ order.customer_name|default:order.customer }}</h3>
+         <p>
+        <strong>Location:</strong> {{ order.location }}
+        &nbsp;
+        <a href="https://www.google.com/maps/search/?api=1&query={{ order.location|urlencode }}" 
+           target="_blank" 
+           rel="noopener noreferrer"
+           style="color: #1a73e8; text-decoration: none; font-size: 0.95em;">
+            📍 Open in Maps
+        </a>
+    </p>
+
+        <p class="status">Status: {{ order.get_status_display }}</p>
+        <ul>
+            {% for item in order.items.all %}
+            <li>{{ item.quantity }} × {{ item.product.name }} ({{ item.subtotal }})</li>
+            {% endfor %}
+        </ul>
+        <p><strong>Total: {{ order.total }}</strong></p>
+        <div class="actions">
+            <a href="{% url 'update_status' order.id 'preparing' %}">Preparing</a>
+            <a href="{% url 'update_status' order.id 'ready' %}">Ready</a>
+            <a href="{% url 'update_status' order.id 'completed' %}">Completed</a>
+            <a href="{% url 'update_status' order.id 'cancelled' %}">Cancel</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>No active orders right now.</p>
+    {% endfor %}
+</body>
+</html>
