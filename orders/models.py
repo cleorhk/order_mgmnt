@@ -19,6 +19,17 @@ class Customer(models.Model):
     def __str__(self):
         return self.name
 
+class Rider(models.Model):
+    name = models.CharField(max_length=100)
+    phone = models.CharField(max_length=20)
+    motorcycle_plate = models.CharField(max_length=20, blank=True)
+    is_available = models.BooleanField(default=True)
+    notes = models.TextField(blank=True)
+
+    def __str__(self):
+        return f"{self.name} ({self.motorcycle_plate})" if self.motorcycle_plate else self.name
+
+
 class Order(models.Model):
     STATUS_CHOICES = [
         ('pending', 'Pending'),
@@ -30,7 +41,8 @@ class Order(models.Model):
 
     customer = models.ForeignKey(Customer, on_delete=models.SET_NULL, null=True, blank=True)
     customer_name = models.CharField(max_length=100, blank=True)
-    location = models.CharField(max_length=255)          # ← add this (required)
+    location = models.CharField(max_length=255)
+    rider = models.ForeignKey(Rider, on_delete=models.SET_NULL, null=True, blank=True)  # ← new field
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     notes = models.TextField(blank=True)
     created_at = models.DateTimeField(default=timezone.now)

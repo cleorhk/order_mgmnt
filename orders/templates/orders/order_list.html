@@ -27,6 +27,14 @@
             📍 Open in Maps
         </a>
     </p>
+    <p>
+    <strong>Rider:</strong> 
+    {% if order.rider %}
+        {{ order.rider.name }} ({{ order.rider.phone }})
+    {% else %}
+        <span style="color: #888;">Not assigned</span>
+    {% endif %}
+</p>
 
         <p class="status">Status: {{ order.get_status_display }}</p>
         <ul>
